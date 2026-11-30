@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Task Board</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f0f2f5; color: #222; }
+    header { background: #3b5bdb; color: #fff; padding: 16px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 1.4rem; flex: 1; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select, button { padding: 8px 10px; border-radius: 6px; border: 1px solid #ccc; font: inherit; }
+    button { background: #fff; cursor: pointer; }
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 24px; }
+    .column { background: #e4e7eb; border-radius: 8px; padding: 12px; min-height: 300px; }
+    .column h2 { margin: 0 0 12px; font-size: 1rem; }
+    .column.over { outline: 2px dashed #3b5bdb; }
+    .card { background: #fff; border-radius: 6px; padding: 10px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.15); cursor: grab; }
+    .card .meta { font-size: .8rem; color: #666; margin-top: 4px; display: flex; justify-content: space-between; }
+    .prio-high { border-left: 4px solid #e03131; }
+    .prio-medium { border-left: 4px solid #f08c00; }
+    .prio-low { border-left: 4px solid #2f9e44; }
+    .delete { border: none; background: none; color: #999; cursor: pointer; padding: 0; }
+    @media (max-width: 700px) { .board { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Team Task Board</h1>
+    <form id="add-form">
+      <input id="title" placeholder="Task title" required />
+      <input id="assignee" placeholder="Assignee" />
+      <select id="priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+      <button type="submit">Add task</button>
+    </form>
+  </header>
+
+  <main class="board">
+    <section class="column" data-status="todo"><h2>To Do</h2><div class="cards"></div></section>
+    <section class="column" data-status="inprogress"><h2>In Progress</h2><div class="cards"></div></section>
+    <section class="column" data-status="done"><h2>Done</h2><div class="cards"></div></section>
+  </main>
+
+  <script>
+    const KEY = 'team-board-tasks';
+    let tasks = JSON.parse(localStorage.getItem(KEY) || '[]');
+
+    function save() { localStorage.setItem(KEY, JSON.stringify(tasks)); }
+
+    function render() {
+      document.querySelectorAll('.column').forEach(col => {
+        const list = col.querySelector('.cards');
+        list.innerHTML = '';
+        tasks.filter(t => t.status === col.dataset.status).forEach(t => {
+          const card = document.createElement('div');
+          card.className = 'card prio-' + t.priority;
+          card.draggable = true;
+          card.innerHTML = `<div>${t.title}</div>
+            <div class="meta"><span>${t.assignee || 'Unassigned'}</span>
+            <button class="delete" title="Delete">✕</button></div>`;
+          card.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', t.id));
+          card.querySelector('.delete').onclick = () => {
+            tasks = tasks.filter(x => x.id !== t.id); save(); render();
+          };
+          list.appendChild(card);
+        });
+      });
+    }
+
+    document.querySelectorAll('.column').forEach(col => {
+      col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('over'); });
+      col.addEventListener('dragleave', () => col.classList.remove('over'));
+      col.addEventListener('drop', e => {
+        e.preventDefault(); col.classList.remove('over');
+        const task = tasks.find(t => t.id === e.dataTransfer.getData('text/plain'));
+        if (task) { task.status = col.dataset.status; save(); render(); }
+      });
+    });
+
+    document.getElementById('add-form').addEventListener('submit', e => {
+      e.preventDefault();
+      tasks.push({
+        id: Date.now().toString(),
+        title: document.getElementById('title').value,
+        assignee: document.getElementById('assignee').value,
+        priority: document.getElementById('priority').value,
+        status: 'todo'
+      });
+      save(); render(); e.target.reset();
+    });
+
+    render();
+  </script>
+</body>
+</html>
