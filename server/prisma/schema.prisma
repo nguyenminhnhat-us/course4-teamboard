@@ -1,0 +1,23 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// A task on the team board (PRD US-01..US-03).
+/// status is one of: todo | doing | done (checked by zod; SQLite has no enums).
+model Task {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  assignee    String?
+  status      String    @default("todo")
+  dueDate     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status])
+}
