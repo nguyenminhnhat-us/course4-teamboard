@@ -1,17 +1,20 @@
-# PRD – Team Board  (v1)
+# PRD – Team Board  (v1.1)
 
 > Written for **humans and coding agents**. Keep it short, specific and testable.
-> Update it whenever scope changes. Source: `docs/problem-statement.md`.
+> Update it whenever scope changes. Sources: `docs/problem-statement.md`, `docs/prd-interview.md`.
+> v1.1: decisions from the PRD interview applied (🟡 answers still to be confirmed by the team).
 
 ## 1. Goal
-Help **university students in 4–5 person course-project teams** know who is doing what and by when, so tasks stop getting lost in group chats and nobody is chased the night before a deadline.
+Help **4–5 person course-project teams** (first users: the ~8 teams in our Course 4 class) know who is doing what and by when, so they **find out early when a task is late** instead of the night before a deadline.
+
+Success (week 9): at least 3 teams in our class use the board for 2 weeks, and every leader can say who is late in < 10 seconds.
 
 ## 2. Users & roles
 | Role | Description | What they can do |
 |------|-------------|------------------|
 | Guest | not signed in | see the sign-in / sign-up pages only |
-| Member | signed in, belongs to a team | create, edit, move and delete tasks in their team |
-| Team leader | the member who created the team | everything a Member can do + invite / remove members |
+| Member | signed in, belongs to one or more teams | create, edit and move any task in their team; delete tasks **they created** |
+| Team leader | the member who created the team | everything a Member can do + delete any task + invite / remove members |
 
 > v1 scaffold (Session 2) has **no accounts yet**: everyone using the app acts as a single Member. Accounts arrive with US-04.
 
@@ -47,6 +50,8 @@ MoSCoW: **M**ust / **S**hould / **C**ould / **W**on't (this course).
 - **Given** I sign up with an email and a password of at least 8 characters, **when** I submit, **then** an account is created and the password is stored only as a hash.
 - **Given** I am a member of team A, **when** I request a task of team B by id, **then** the API returns `404` (not the task).
 - **Given** I open a valid invite link while signed in, **when** I accept, **then** I am added to the team and see its board.
+- **Given** I am a member but not the leader, **when** I try to delete a task created by someone else, **then** the API returns `403` and the task still exists.
+- **Given** I am in two teams, **when** I switch team, **then** I only see the board of the selected team.
 
 ### US-05 (Must) – "My tasks" view
 **As a** member, **I want** a list of only my tasks sorted by due date, **so that** I know what to do next.
@@ -55,8 +60,9 @@ MoSCoW: **M**ust / **S**hould / **C**ould / **W**on't (this course).
 - **Given** my tasks have different due dates, **when** I open "My tasks", **then** the earliest due date is first and tasks without a date come last.
 
 ### US-06 (Should) – Weekly progress report
-**As a** team leader, **I want** to export a summary of what was done this week, **so that** I can send it to the instructor.
+**As a** team leader, **I want** to export a summary of what was done this week, **so that** I can paste it into the LMS for the instructor.
 - **Given** 4 tasks were moved to *Done* in the last 7 days, **when** I click "Export weekly report", **then** I download a Markdown file listing those 4 tasks with their owners.
+- **Given** no task was finished in the last 7 days, **when** I export, **then** the file says "No tasks completed this week".
 
 ### Could
 - US-07 Comments on a task.
@@ -72,13 +78,15 @@ MoSCoW: **M**ust / **S**hould / **C**ould / **W**on't (this course).
 | User *(US-04)* | id, email, passwordHash, name, createdAt | n–n Team |
 | Team *(US-04)* | id, name, inviteCode, leaderId, createdAt | 1–n Task |
 
-In v1, `assignee` is free text. When US-04 lands it becomes `assigneeId → User`.
+In v1, `assignee` is free text. When US-04 lands it becomes `assigneeId → User` (exactly one owner or none), and Task gets `createdById → User` (needed for the delete rule).
 
 ## 5. Main screens / flow
 1. Sign up / sign in *(US-04)*
-2. Team board: 3 columns, "New task" form, edit / delete on each card
+2. Team board: 3 columns, "New task" form, edit / delete on each card, overdue cards highlighted
 3. Invite page *(US-04)*
 4. My tasks *(US-05)*
+
+**Demo Day flow (must be polished first):** leader opens the board → sees who is overdue (US-03) → a member opens *My tasks* (US-05) → moves a task to Done (US-02).
 
 ## 6. Non-functional requirements
 - The board shows 100 tasks in < 1 s on localhost.
@@ -87,15 +95,16 @@ In v1, `assignee` is free text. When US-04 lands it becomes `assigneeId → User
 - Usable on a 375 px wide phone screen and with the keyboard only.
 
 ## 7. Out of scope
-Notifications (email/Zalo/push), real-time sync, file uploads, Google sign-in, multiple boards per team, sub-tasks, time tracking, native mobile app, payments.
+Notifications (email/Zalo/push), real-time sync, file uploads, Google sign-in, multiple boards per team, custom columns, labels/tags, multiple assignees, sub-tasks, time tracking, native mobile app, payments.
 
 ## 8. Constraints
 - Stack: React + Vite + TS, Node + Express + TS, Prisma (SQLite locally → PostgreSQL in Session 9), zod, npm workspaces.
 - About 7 weeks of part-time work by 4–5 students.
 - Free tiers only; no paid APIs.
+- **Cut order if we are late:** (1) US-06 weekly report → (2) invite link (the leader adds members by email instead) → (3) task descriptions.
 
 ## 9. Open questions
-- Is a task owned by exactly one person, or can it have several assignees? (v1 assumes one.)
-- Does the instructor need the weekly report in a specific format?
-- Do teams need more than one project/board? (v1 assumes one board per team.)
-- Who may delete a task: anyone in the team, or only the leader and the creator?
+- Do students outside our team have the same pain? Ask 5 of them (see `docs/prd-interview.md`).
+- What format does the instructor want for the weekly report?
+
+Resolved in the interview: one assignee per task · delete = creator or leader · one board per team · email + password sign-in.

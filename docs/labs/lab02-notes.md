@@ -3,22 +3,17 @@
 **Team:** _<team name>_ · **Date:** 2026-12-02 · **Branch:** `feat/scaffold`
 
 ## Part A – Agent as interviewer → PRD v1
-> ⚠️ The PRD in `docs/PRD.md` was drafted from `docs/problem-statement.md`. The **team interview has not been done yet**.
-> Run the interview prompt from the lab, answer as a team, and update the PRD wherever your answers differ.
+> ⚠️ The interview was **simulated**: Claude Code asked the 10 questions *and* proposed the team's answers from the problem statement.
+> Full transcript and decisions: `docs/prd-interview.md`. The team must confirm or change each 🟡 answer.
 
-Questions to settle in the interview (they are also in PRD §9 *Open questions*):
-1. Who exactly is the first user: any course team, or only our class?
-2. What do teams use today (Zalo group, Google Sheet, Trello)? Why don't they keep using it?
-3. Can a task have several owners, or just one?
-4. Who may delete a task: anyone in the team, or only the leader and the creator?
-5. Does the instructor need the weekly report in a specific format?
-6. One board per team, or several projects per team?
-7. Is sign-in with email + password acceptable, or do users expect Google sign-in?
-8. What would make a team switch from Zalo: reminders? the overdue view?
-9. What is the single most important screen for the demo?
-10. What can we cut if we are late in week 6?
+What the interview changed in the PRD (v1 → v1.1):
+- Goal narrowed to *our class's teams*, with a measurable success criterion.
+- Core pain = finding out too late → US-03 (Overdue) and US-05 (My tasks) confirmed as Must, and the Demo Day flow is defined.
+- New criteria in US-04: delete only by creator or leader (403), team switching.
+- Out of scope extended: custom columns, labels, multiple assignees.
+- Cut order if late: US-06 → invite link → descriptions.
 
-Scope decisions made in the draft (the team should confirm them):
+Scope decisions (the team should confirm them):
 - **Must (5):** US-01 Task CRUD, US-02 move status, US-03 owner + deadline, US-04 accounts + teams, US-05 My tasks.
 - **Should:** US-06 weekly report. **Could:** comments, filter by assignee.
 - **Won't:** notifications, real-time sync, attachments, mobile app (see PRD §7 Out of scope).
@@ -66,7 +61,7 @@ Decisions / deviations:
 Bug the agent caught by its own tests: with `z.union`, an invalid due date returned the vague message `"Invalid input"` instead of the PRD message. Rewritten with `z.preprocess`.
 
 ### Still to do by the team
-- [ ] Do the Part A interview and edit `docs/PRD.md`.
+- [ ] Confirm or change the 🟡 answers in `docs/prd-interview.md`, and ask 5 students from other teams Q2 and Q3.
 - [ ] Test every CRUD action **in the browser** by hand.
 - [ ] Follow the README **word for word on a teammate's machine** (Windows: use the `Copy-Item` command).
 - [ ] Open the PR `feat/scaffold → main`, and have **another member** review and merge it.
