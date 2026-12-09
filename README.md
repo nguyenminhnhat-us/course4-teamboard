@@ -79,7 +79,7 @@ Task body: `title` (required, 1–80 chars after trim), `description` (≤ 1000)
 | 1 | From Prompt to Running App | M0 – team, repo, problem statement | ✅ |
 | 2 | Context Is Everything | M1 – PRD, CLAUDE.md, scaffold + CRUD | ✅ PR #1 merged |
 | 3 | Plan → Build → Verify | Features 1–2, AI Engineering Log | ✅ US-02, US-05 (`docs/labs/lab03-notes.md`) |
-| 4 | Testing with AI | CI + ≥ 10 tests + Feature 3 | |
+| 4 | Testing with AI | CI + ≥ 10 tests + Feature 3 | ✅ 69 tests + 2 E2E, CI, US-04 sign-up test-first (`docs/labs/lab04-notes.md`) |
 | 5 | Extending Your Agent | automations + Feature 4 | |
 | 6 | Rapid UI + MVP | M2 – MVP demo | |
 | 7 | Secure AI Code | security report + CI scan | |
