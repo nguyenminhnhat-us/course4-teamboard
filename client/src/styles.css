@@ -36,6 +36,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 .card { background: #fff; border-radius: 6px; padding: 10px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
 .card.overdue { border-left: 4px solid #cf222e; }
+.card:focus { outline: 2px solid #0969da; outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .card-title { font-weight: 600; overflow-wrap: anywhere; }
 .card-desc { margin: 4px 0 0; font-size: .9rem; color: #424a53; overflow-wrap: anywhere; white-space: pre-wrap; }
 .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: .8rem; color: #656d76; margin: 6px 0 8px; }

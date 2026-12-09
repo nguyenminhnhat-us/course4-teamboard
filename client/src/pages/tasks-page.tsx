@@ -8,6 +8,10 @@ export function TasksPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
+  // US-02 keyboard AC: after a move the card is re-mounted in another column, so we focus it again
+  // and announce the move for screen-reader users.
+  const [focusId, setFocusId] = useState<number | null>(null);
+  const [announcement, setAnnouncement] = useState('');
 
   useEffect(() => {
     tasksApi
@@ -32,7 +36,9 @@ export function TasksPage() {
   async function move(task: Task, status: TaskStatus) {
     try {
       setError(null);
-      replace(await tasksApi.update(task.id, toInput(task, { status })));
+      replace(await tasksApi.setStatus(task.id, status));
+      setFocusId(task.id);
+      setAnnouncement(`Moved "${task.title}" to ${STATUSES.find((s) => s.key === status)?.label}`);
     } catch (err) {
       setError((err as Error).message);
     }
@@ -58,6 +64,9 @@ export function TasksPage() {
         <TaskForm submitLabel="Add task" onSubmit={create} />
       </section>
 
+      <p className="sr-only" role="status">
+        {announcement}
+      </p>
       {error && (
         <p className="error banner" role="alert">
           {error}
@@ -90,6 +99,8 @@ export function TasksPage() {
                       <TaskCard
                         key={task.id}
                         task={task}
+                        focus={focusId === task.id}
+                        onFocused={() => setFocusId(null)}
                         onMove={(status) => move(task, status)}
                         onEdit={() => setEditingId(task.id)}
                         onDelete={() => remove(task)}

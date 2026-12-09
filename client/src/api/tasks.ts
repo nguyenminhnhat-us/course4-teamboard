@@ -48,6 +48,9 @@ export const tasksApi = {
   create: (input: TaskInput) => request<Task>('', { method: 'POST', body: JSON.stringify(input) }),
   update: (id: number, input: TaskInput) =>
     request<Task>(`/${id}`, { method: 'PUT', body: JSON.stringify(input) }),
+  /** Changes only the status (US-02), so a move never overwrites a teammate's edit. */
+  setStatus: (id: number, status: TaskStatus) =>
+    request<Task>(`/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   remove: (id: number) => request<void>(`/${id}`, { method: 'DELETE' }),
 };
 
