@@ -2,7 +2,8 @@
 
 ## Project
 Team Board – a task board for student project teams (who does what, by when). Full spec: `docs/PRD.md`.
-Current state: scaffold + CRUD for `Task` (US-01). No accounts yet.
+Current state: US-01 CRUD, US-02 moves (`PATCH /api/tasks/:id/status`), US-03 assignee + due date, US-05 My tasks
+(`GET /api/tasks/my-tasks?assignee=`, "I am" picker until accounts exist). No accounts yet (US-04).
 
 ## Tech stack
 - Frontend: React 18 + Vite + TypeScript (`client/`), plain CSS, no UI library
@@ -44,6 +45,10 @@ After changing `schema.prisma`: `npm run db:migrate -- --name <change>`.
 - API paths: `/api/<plural-resource>`, JSON only.
 - Files in kebab-case (`task-form.tsx`); React components in PascalCase (`TaskForm`).
 - Client never trusts itself: the server re-validates everything.
+- Partial changes use their own endpoint (e.g. `PATCH …/status`) – never send a stale copy of the whole object with `PUT`. *(S3, US-02)*
+- Routes with a fixed path (`/my-tasks`) are registered **before** `/:id`. *(S3, US-05)*
+- Keyboard AC: after an action that re-renders an element, put focus back on it and announce the change (`role="status"`). *(S3, US-02)*
+- Date-only values (`YYYY-MM-DD`): use `client/src/dates.ts`; never `new Date("YYYY-MM-DD")` for display (UTC shift).
 
 ## Workflow rules for the agent
 - For any change bigger than one file: **propose a plan first** (files + why) and wait for approval.

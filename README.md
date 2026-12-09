@@ -5,7 +5,7 @@ Built in **Course 4 – The Modern AI Software Developer** with Claude Code.
 
 - Spec: [`docs/PRD.md`](docs/PRD.md) · Problem: [`docs/problem-statement.md`](docs/problem-statement.md)
 - Agent rules: [`CLAUDE.md`](CLAUDE.md)
-- Current state: **US-01 Task CRUD** + status moves + assignee / due date. No accounts yet.
+- Current state: US-01 Task CRUD · US-02 status moves (keyboard-friendly) · US-03 assignee / due date / Overdue · US-05 My tasks. No accounts yet (US-04).
 
 ## Requirements
 - Node.js **20+** and npm 10+ (`node -v`)
@@ -46,9 +46,11 @@ All bodies are JSON. Errors are `{ "error": "<message>" }`.
 | Method | Path | Success | Errors |
 |--------|------|---------|--------|
 | GET | `/api/tasks` | 200 list | |
+| GET | `/api/tasks/my-tasks?assignee=Lan` | 200 Lan's tasks, earliest due date first, undated last | 400 |
 | GET | `/api/tasks/:id` | 200 task | 400 invalid id, 404 |
 | POST | `/api/tasks` | 201 task | 400 validation |
 | PUT | `/api/tasks/:id` | 200 task | 400, 404 |
+| PATCH | `/api/tasks/:id/status` `{ "status": "doing" }` | 200 task (only `status` changes) | 400, 404 |
 | DELETE | `/api/tasks/:id` | 204 | 400, 404 |
 
 Task body: `title` (required, 1–80 chars after trim), `description` (≤ 1000), `assignee` (≤ 40), `status` (`todo` \| `doing` \| `done`, default `todo`), `dueDate` (`YYYY-MM-DD`).
@@ -74,8 +76,8 @@ Task body: `title` (required, 1–80 chars after trim), `description` (≤ 1000)
 | # | Session | Deliverable | Status |
 |---|---------|-------------|--------|
 | 1 | From Prompt to Running App | M0 – team, repo, problem statement | ✅ |
-| 2 | Context Is Everything | M1 – PRD, CLAUDE.md, scaffold + CRUD | ✅ PR open |
-| 3 | Plan → Build → Verify | Features 1–2, AI Engineering Log | |
+| 2 | Context Is Everything | M1 – PRD, CLAUDE.md, scaffold + CRUD | ✅ PR #1 merged |
+| 3 | Plan → Build → Verify | Features 1–2, AI Engineering Log | ✅ US-02, US-05 (`docs/labs/lab03-notes.md`) |
 | 4 | Testing with AI | CI + ≥ 10 tests + Feature 3 | |
 | 5 | Extending Your Agent | automations + Feature 4 | |
 | 6 | Rapid UI + MVP | M2 – MVP demo | |
