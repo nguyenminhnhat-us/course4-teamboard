@@ -51,6 +51,7 @@ All bodies are JSON. Errors are `{ "error": "<message>" }`.
 | POST | `/api/tasks` | 201 task | 400 validation |
 | PUT | `/api/tasks/:id` | 200 task | 400, 404 |
 | PATCH | `/api/tasks/:id/status` `{ "status": "doing" }` | 200 task (only `status` changes) | 400, 404 |
+| POST | `/api/auth/signup` `{ email, password, name }` | 201 user (no password fields) | 400, 409 email taken |
 | DELETE | `/api/tasks/:id` | 204 | 400, 404 |
 
 Task body: `title` (required, 1–80 chars after trim), `description` (≤ 1000), `assignee` (≤ 40), `status` (`todo` \| `doing` \| `done`, default `todo`), `dueDate` (`YYYY-MM-DD`).

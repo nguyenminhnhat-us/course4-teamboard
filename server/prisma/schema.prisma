@@ -21,3 +21,12 @@ model Task {
 
   @@index([status])
 }
+
+/// US-04. Teams, invites and Task.assigneeId/createdById come in later slices.
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique /// stored trimmed + lower case
+  passwordHash String /// bcrypt; the plain password is never stored
+  name         String
+  createdAt    DateTime @default(now())
+}

@@ -3,7 +3,8 @@
 ## Project
 Team Board – a task board for student project teams (who does what, by when). Full spec: `docs/PRD.md`.
 Current state: US-01 CRUD, US-02 moves (`PATCH /api/tasks/:id/status`), US-03 assignee + due date, US-05 My tasks
-(`GET /api/tasks/my-tasks?assignee=`, "I am" picker until accounts exist). No accounts yet (US-04).
+(`GET /api/tasks/my-tasks?assignee=`, "I am" picker until accounts exist).
+US-04 slice 1: `POST /api/auth/signup` (bcryptjs hash). Sign-in, teams and invites are not built yet.
 
 ## Tech stack
 - Frontend: React 18 + Vite + TypeScript (`client/`), plain CSS, no UI library
@@ -47,6 +48,7 @@ After changing `schema.prisma`: `npm run db:migrate -- --name <change>`.
 - API paths: `/api/<plural-resource>`, JSON only.
 - Files in kebab-case (`task-form.tsx`); React components in PascalCase (`TaskForm`).
 - Client never trusts itself: the server re-validates everything.
+- Never return `passwordHash` (or any secret field) from the API – map users with `toUserDto()`. *(S4, US-04)*
 - Partial changes use their own endpoint (e.g. `PATCH …/status`) – never send a stale copy of the whole object with `PUT`. *(S3, US-02)*
 - Routes with a fixed path (`/my-tasks`) are registered **before** `/:id`. *(S3, US-05)*
 - Keyboard AC: after an action that re-renders an element, put focus back on it and announce the change (`role="status"`). *(S3, US-02)*
