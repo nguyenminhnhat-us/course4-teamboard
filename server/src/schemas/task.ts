@@ -26,6 +26,10 @@ const dueDate = z.preprocess(
     .nullable(),
 );
 
+const status = z.enum(TASK_STATUSES, {
+  errorMap: () => ({ message: 'Status must be one of: todo, doing, done' }),
+});
+
 export const taskInputSchema = z.object({
   title: z
     .string({ required_error: 'Title is required', invalid_type_error: 'Title must be text' })
@@ -34,13 +38,14 @@ export const taskInputSchema = z.object({
     .max(80, 'Title must be at most 80 characters'),
   description: optionalText(1000, 'Description'),
   assignee: optionalText(40, 'Assignee'),
-  status: z
-    .enum(TASK_STATUSES, { errorMap: () => ({ message: 'Status must be one of: todo, doing, done' }) })
-    .default('todo'),
+  status: status.default('todo'),
   dueDate,
 });
 
 export type TaskInput = z.infer<typeof taskInputSchema>;
+
+/** Body of PATCH /api/tasks/:id/status – changes only the status (US-02). */
+export const statusUpdateSchema = z.object({ status });
 
 export const idParamSchema = z.object({
   id: z.coerce.number({ invalid_type_error: 'Invalid id' }).int('Invalid id').positive('Invalid id'),

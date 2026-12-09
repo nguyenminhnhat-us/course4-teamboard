@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { idParamSchema, taskInputSchema } from '../schemas/task';
+import { idParamSchema, statusUpdateSchema, taskInputSchema } from '../schemas/task';
 import * as tasks from '../services/task-service';
 import { HttpError } from '../middleware/errors';
 
@@ -35,6 +35,15 @@ tasksRouter.post('/', async (req, res) => {
 tasksRouter.put('/:id', async (req, res) => {
   const id = parseId(req.params);
   const task = await tasks.updateTask(id, parseBody(req.body));
+  if (!task) throw new HttpError(404, 'Task not found');
+  res.json(task);
+});
+
+tasksRouter.patch('/:id/status', async (req, res) => {
+  const id = parseId(req.params);
+  const result = statusUpdateSchema.safeParse(req.body ?? {});
+  if (!result.success) throw new HttpError(400, result.error.issues[0].message);
+  const task = await tasks.setTaskStatus(id, result.data.status);
   if (!task) throw new HttpError(404, 'Task not found');
   res.json(task);
 });

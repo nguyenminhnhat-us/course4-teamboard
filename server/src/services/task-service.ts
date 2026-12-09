@@ -1,6 +1,6 @@
 import type { Task } from '@prisma/client';
 import { prisma } from '../db';
-import type { TaskInput } from '../schemas/task';
+import type { TaskInput, TaskStatus } from '../schemas/task';
 
 /** Shape returned by the API: dueDate as "YYYY-MM-DD" (or null), timestamps as ISO strings. */
 export function toDto(task: Task) {
@@ -31,6 +31,13 @@ export async function updateTask(id: number, input: TaskInput) {
   const exists = await prisma.task.findUnique({ where: { id }, select: { id: true } });
   if (!exists) return null;
   return toDto(await prisma.task.update({ where: { id }, data: input }));
+}
+
+/** Changes only the status, so a move never overwrites other fields. Returns null when the task does not exist. */
+export async function setTaskStatus(id: number, status: TaskStatus) {
+  const exists = await prisma.task.findUnique({ where: { id }, select: { id: true } });
+  if (!exists) return null;
+  return toDto(await prisma.task.update({ where: { id }, data: { status } }));
 }
 
 /** Returns false when the task does not exist. */
