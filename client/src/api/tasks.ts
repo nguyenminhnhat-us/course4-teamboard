@@ -52,6 +52,8 @@ export const tasksApi = {
   setStatus: (id: number, status: TaskStatus) =>
     request<Task>(`/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   remove: (id: number) => request<void>(`/${id}`, { method: 'DELETE' }),
+  /** US-05: tasks of one assignee, earliest due date first, undated last. */
+  myTasks: (assignee: string) => request<Task[]>(`/my-tasks?assignee=${encodeURIComponent(assignee)}`),
 };
 
 /** The full input needed for PUT, built from an existing task plus changes. */

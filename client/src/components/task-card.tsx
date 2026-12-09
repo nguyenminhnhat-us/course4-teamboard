@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { STATUSES, type Task, type TaskStatus } from '../api/tasks';
+import { formatDate, isOverdue } from '../dates';
 
 interface Props {
   task: Task;
@@ -11,16 +12,6 @@ interface Props {
   onDelete: () => void;
 }
 
-function formatDate(ymd: string): string {
-  const [y, m, d] = ymd.split('-');
-  return `${d}/${m}/${y}`;
-}
-
-function todayYmd(): string {
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
 
 export function TaskCard({ task, focus = false, onFocused, onMove, onEdit, onDelete }: Props) {
   const ref = useRef<HTMLLIElement>(null);
@@ -33,7 +24,7 @@ export function TaskCard({ task, focus = false, onFocused, onMove, onEdit, onDel
   const index = STATUSES.findIndex((s) => s.key === task.status);
   const prev = STATUSES[index - 1];
   const next = STATUSES[index + 1];
-  const overdue = task.dueDate !== null && task.status !== 'done' && task.dueDate < todayYmd();
+  const overdue = isOverdue(task);
 
   return (
     <li ref={ref} tabIndex={-1} className={`card${overdue ? ' overdue' : ''}`}>

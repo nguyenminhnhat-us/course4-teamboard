@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { STATUSES, tasksApi, toInput, type Task, type TaskInput, type TaskStatus } from '../api/tasks';
 import { TaskForm } from '../components/task-form';
 import { TaskCard } from '../components/task-card';
+import { MyTasks } from '../components/my-tasks';
 
 export function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -72,6 +73,7 @@ export function TasksPage() {
           {error}
         </p>
       )}
+      {!loading && <MyTasks tasks={tasks} />}
       {loading ? (
         <p>Loading…</p>
       ) : (

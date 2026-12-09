@@ -24,6 +24,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .primary:hover { background: #0860c7; }
 .danger { color: #cf222e; }
 
+.inline { display: inline-flex; gap: 8px; align-items: center; font-size: .9rem; }
+.inline select { font: inherit; padding: 5px 8px; border: 1px solid #c4c9d0; border-radius: 6px; }
+.my-list { margin: 10px 0 0; padding-left: 22px; }
+.my-list li { padding: 6px 0; border-bottom: 1px solid #eef1f4; }
+.my-list li.overdue .card-title { color: #cf222e; }
+.my-list .meta { margin: 2px 0 0; }
+
 .hint { color: #656d76; font-size: .85rem; }
 .error { color: #cf222e; font-size: .9rem; }
 .banner { background: #ffebe9; padding: 8px 12px; border-radius: 6px; }
