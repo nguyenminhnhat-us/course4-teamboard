@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { idParamSchema, statusUpdateSchema, taskInputSchema } from '../schemas/task';
+import { idParamSchema, myTasksQuerySchema, statusUpdateSchema, taskInputSchema } from '../schemas/task';
 import * as tasks from '../services/task-service';
 import { HttpError } from '../middleware/errors';
 
@@ -19,6 +19,13 @@ function parseBody(body: unknown) {
 
 tasksRouter.get('/', async (_req, res) => {
   res.json(await tasks.listTasks());
+});
+
+// Must be registered before '/:id', otherwise "my-tasks" is parsed as an id.
+tasksRouter.get('/my-tasks', async (req, res) => {
+  const result = myTasksQuerySchema.safeParse(req.query);
+  if (!result.success) throw new HttpError(400, result.error.issues[0].message);
+  res.json(await tasks.listMyTasks(result.data.assignee));
 });
 
 tasksRouter.get('/:id', async (req, res) => {

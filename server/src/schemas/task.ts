@@ -44,6 +44,15 @@ export const taskInputSchema = z.object({
 
 export type TaskInput = z.infer<typeof taskInputSchema>;
 
+/** Query of GET /api/tasks/my-tasks (US-05). Until accounts exist (US-04) "me" is an assignee name. */
+export const myTasksQuerySchema = z.object({
+  assignee: z
+    .string({ required_error: 'Assignee is required', invalid_type_error: 'Assignee must be a single name' })
+    .trim()
+    .min(1, 'Assignee is required')
+    .max(40, 'Assignee must be at most 40 characters'),
+});
+
 /** Body of PATCH /api/tasks/:id/status – changes only the status (US-02). */
 export const statusUpdateSchema = z.object({ status });
 

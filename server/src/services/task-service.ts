@@ -26,6 +26,32 @@ export async function createTask(input: TaskInput) {
   return toDto(await prisma.task.create({ data: input }));
 }
 
+/** Names are compared trimmed, Unicode-normalised and case-insensitive ("  LAN " = "Lan"). */
+export function sameName(a: string, b: string): boolean {
+  const norm = (s: string) => s.trim().normalize('NFC').toLowerCase();
+  return norm(a) === norm(b);
+}
+
+/**
+ * US-05: tasks assigned to `assignee`, earliest due date first, tasks without a due date last.
+ * Matching is done here, not in SQL: SQLite compares non-ASCII letters case-sensitively ("Đ" ≠ "đ").
+ */
+export async function listMyTasks(assignee: string) {
+  const assigned = await prisma.task.findMany({
+    where: { assignee: { not: null } },
+    orderBy: { createdAt: 'asc' },
+  });
+  return assigned
+    .filter((t) => sameName(t.assignee!, assignee))
+    .sort((a, b) => {
+      if (a.dueDate && b.dueDate) return a.dueDate.getTime() - b.dueDate.getTime();
+      if (a.dueDate) return -1; // dated before undated
+      if (b.dueDate) return 1;
+      return 0; // both undated: keep creation order (sort is stable)
+    })
+    .map(toDto);
+}
+
 /** Returns null when the task does not exist. */
 export async function updateTask(id: number, input: TaskInput) {
   const exists = await prisma.task.findUnique({ where: { id }, select: { id: true } });
